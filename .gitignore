@@ -4,18 +4,37 @@ __pycache__/
 *$py.class
 *.so
 .Python
+
+# Virtual environments
 env/
 venv/
 .venv/
 
-# Temporary & Subtitles
+# Build artifacts
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Temporary subtitles & logs
 *.vtt
 *.srt
-/tmp/
 temp/
 *.log
 
-# OS & Editor
+# Generated transcript outputs (local artifacts, not source)
+outputs/
+
+# OS & editor
 .DS_Store
 Thumbs.db
 .vscode/
@@ -25,6 +44,8 @@ Thumbs.db
 node_modules/
 npm-debug.log*
 
-# Local Instructions
+# Local instructions & secrets
 CLAUDE.md
-
+.claude/settings.local.json
+.env
+.env.*

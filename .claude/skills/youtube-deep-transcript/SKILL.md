@@ -49,11 +49,18 @@ Gunakan script pembantu yang sudah tersedia di direktori skill ini:
 python3 .claude/skills/youtube-deep-transcript/scripts/extract_youtube_subs.py "<YOUTUBE_URL>" "/tmp/subs_extracted.json"
 ```
 
+Alternatif bila paket sudah dipasang (`pip install -e .`):
+```bash
+yt-transcript "<YOUTUBE_URL>" --json-only --out "/tmp/subs_extracted.json"
+```
+
 Script ini otomatis:
 1. Menjalankan `yt-dlp` dengan runtime Node.js untuk membongkar proteksi YouTube.
 2. Mengambil judul, nama channel, deskripsi, dan takarir (*captions*).
 3. Membersihkan tag HTML dan menduplikasi teks berulang khas auto-generated caption YouTube.
 4. Menghasilkan potongan teks per 30–60 detik dalam file JSON `/tmp/subs_extracted.json`.
+
+Prasyarat sistem: Python 3.10+, Node.js 20+, dan `yt-dlp` (dependensi paket).
 
 ---
 

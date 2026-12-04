@@ -1,66 +1,94 @@
 # AGENTS.md
 
-Panduan ini ditujukan untuk **semua AI Coding Assistant & Agent** (Claude Code, Cursor, Windsurf, Codex, Roo Code, Aider, Copilot, dsb.) saat bekerja di repositori ini.
+Panduan ini ditujukan untuk **semua AI coding assistant & agent** (Claude Code,
+Cursor, Windsurf, Codex, Roo Code, Aider, Copilot, dsb.) saat bekerja di
+repositori ini.
 
 ---
 
-## 📌 Ringkasan Repositori (*Repository Overview*)
+## 📌 Ringkasan Repositori
 
-Repositori ini adalah mesin ekstraksi dan analisis mendalam transkrip video YouTube (podcast, wawancara, debat, materi edukasi). 
-Tujuan utamanya adalah mengubah video YouTube berbobot tinggi menjadi dokumen transkrip terstruktur yang **ramah orang awam** dengan memadukan:
-1. **Ekstraksi Takarir (*Captions Extraction*):** Cepat dan ringan via `yt-dlp` tanpa perlu unduh file video.
-2. **Pemisahan Pembicara (*Speaker Diarization*):** Mengenali siapa yang berbicara secara utuh (*verbatim*).
-3. **Ringkasan Kronologis (*Timeline Executive Summary*):** Pemetaan topik per babak waktu.
-4. **Kamus Istilah Awam (*Layman Glossary*):** Penjelasan istilah sulit/jargon dengan analogi sehari-hari.
+Repositori ini mengekstrak takarir YouTube lalu menyusunnya menjadi dokumen
+Markdown yang ramah orang awam. Empat kemampuan intinya:
 
----
+1. **Ekstraksi takarir** via `yt-dlp` tanpa mengunduh video.
+2. **Pemisahan pembicara** (*speaker diarization*) secara verbatim.
+3. **Ringkasan kronologis** per babak waktu.
+4. **Kamus istilah awam** dengan analogi sehari-hari.
 
-## 🛠️ Perintah CLI Inti (*Core CLI Commands*)
+## 🗂️ Peta Kode
 
-Jalankan perintah ini di terminal untuk mengekstrak takarir secara otomatis:
+| Path | Isi |
+| --- | --- |
+| `src/yt_deep_transcript/extractor.py` | `yt-dlp`, parsing VTT, chunking, metadata |
+| `src/yt_deep_transcript/formatter.py` | Penyusun dokumen Markdown |
+| `src/yt_deep_transcript/cli.py` | CLI `yt-transcript` |
+| `src/yt_deep_transcript/exceptions.py` | `ExtractionError`, `TranscriptError` |
+| `tests/` | pytest untuk extractor, formatter, CLI |
+| `samples/` | Contoh keluaran |
+| `.claude/skills/youtube-deep-transcript/` | Skill Claude Code |
+
+## 🛠️ Perintah Inti
 
 ```bash
-# 1. Ekstraksi standar langsung ke format Markdown
+# Ekstraksi Markdown
+yt-transcript "<YOUTUBE_URL>"
+
+# JSON mentah untuk diproses agen
+yt-transcript "<YOUTUBE_URL>" --json-only
+
+# Bahasa dan path kustom
+yt-transcript "<YOUTUBE_URL>" --lang "id,en" --out "outputs/custom.md"
+
+# Kompatibilitas tanpa instalasi
 python3 run.py "<YOUTUBE_URL>"
-
-# 2. Ekstraksi ke format mentah JSON (disarankan untuk AI Agent memproses chunk data)
-python3 run.py "<YOUTUBE_URL>" --json-only
-
-# 3. Menentukan preferensi bahasa takarir (default: id-orig,id,en)
-python3 run.py "<YOUTUBE_URL>" --lang "id,en" --out "outputs/custom.md"
 ```
 
----
+Quality gate sebelum menyelesaikan perubahan:
 
-## 🤖 Alur Kerja AI Agent (*Step-by-Step Workflow*)
-
-Saat pengguna meminta kamu untuk membedah, menganalisis, atau mentranskrip video YouTube:
-
-### Langkah 1: Ekstraksi Data Mentah
-Jalankan perintah CLI untuk mendapatkan potongan dialog mentah:
 ```bash
-python3 run.py "<YOUTUBE_URL>" --json-only
+make check   # ruff + mypy + pytest
 ```
-File JSON akan tersimpan di folder `outputs/` yang memuat metadata video serta daftar segmen teks (*chunks*) berurutan waktu.
 
-### Langkah 2: Pemisahan Pembicara (*Speaker Diarization*)
-- Identifikasi pembicara dari judul, deskripsi video, atau menit pembuka (siapa pemandu acara / *host*, siapa bintang tamu / *guest*).
-- Format dialog wajib: `**[timestamp] Nama Pembicara:** Kalimat...`
-- **Aturan Ketat:** Jaga keaslian kalimat 100% (*verbatim*). Jangan meringkas, memotong, atau mengubah kata-kata yang diucapkan narasumber di bagian transkrip ini.
+## 🤖 Alur Kerja Agen
 
-### Langkah 3: Susun Intisari Kronologis (*Executive Summary*)
-Petakan alur pembicaraan menjadi babak-babak waktu kronologis (misal 5–8 segmen):
-- Tuliskan rentang menitnya (`Menit XX:XX – YY:YY: [Topik Bahasan]`).
-- Jelaskan poin perdebatan, argumen utama, dan kesimpulan penting.
+### Langkah 1 — Ekstraksi Data Mentah
 
-### Langkah 4: Susun Kamus Istilah Awam (*Layman Glossary*)
-Kumpulkan seluruh istilah teknis, singkatan asing, istilah ekonomi/teknologi/filsafat, atau referensi rumit yang disebut narasumber.
-Untuk setiap istilah, sediakan:
-1. **Definisi Singkat:** Penjelasan lugas tanpa jargon berbelit.
-2. **💡 Analogi Sehari-hari:** Perumpamaan konkret dari kehidupan sehari-hari agar orang awam langsung paham.
+```bash
+yt-transcript "<YOUTUBE_URL>" --json-only
+```
 
-### Langkah 5: Susun & Simpan Dokumen Akhir
-Gabungkan dokumen dengan struktur berikut dan simpan ke dalam `outputs/transkrip-[nama-video].md`:
+JSON berisi `metadata` dan `chunks` bertimestamp. Pada Claude Code, script
+skill berikut setara:
+
+```bash
+python3 .claude/skills/youtube-deep-transcript/scripts/extract_youtube_subs.py \
+  "<YOUTUBE_URL>" "/tmp/subs_extracted.json"
+```
+
+### Langkah 2 — Pemisahan Pembicara
+
+- Identifikasi host dan guest dari judul, deskripsi, atau menit pembuka.
+- Format wajib: `**[timestamp] Nama Pembicara:** Kalimat...`
+- **Aturan ketat:** pertahankan kata-kata 100% verbatim. Jangan meringkas,
+  memotong, atau memperhalus dialog.
+- Video > 25 menit atau > 50 chunk: pecah per 20–30 menit dan proses paralel
+  dengan subagent, lalu gabungkan.
+
+### Langkah 3 — Ringkasan Kronologis
+
+Bagi menjadi 5–8 babak. Setiap babak memuat rentang waktu
+(`Menit XX:XX – YY:YY`), poin inti, dan pesan moral/pandangan pembicara.
+
+### Langkah 4 — Kamus Istilah Awam
+
+Kumpulkan istilah teknis, singkatan, dan referensi budaya/sejarah. Untuk setiap
+istilah: definisi sederhana + `💡 Analogi` konkret dari kehidupan sehari-hari.
+
+### Langkah 5 — Susun & Simpan
+
+Simpan ke `outputs/transkrip-[nama-video].md` (folder ini di-gitignore).
+Struktur dokumen:
 
 ```markdown
 # Transkrip Dialog: [Judul Video]
@@ -79,12 +107,20 @@ Gabungkan dokumen dengan struktur berikut dan simpan ke dalam `outputs/transkrip
 ---
 
 ## 📚 Kamus Istilah & Konsep Penting (Glossary for Beginners)
-- **Istilah A**: Definisi singkat.
-  - *💡 Analogi:* Perumpamaan sederhana...
+[Istilah + definisi + analogi...]
 
 ---
 
 ## 💬 Dialog Lengkap
-**[00:00:15] Pembicara A:** ...
-**[00:00:28] Pembicara B:** ...
+**[00:00] Pembicara A:** ...
+**[00:15] Pembicara B:** ...
 ```
+
+## ✅ Aturan Pengembangan
+
+- Jangan mengubah perilaku publik tanpa memperbarui test dan `CHANGELOG.md`.
+- Logika parsing harus tetap berupa fungsi murni dan dapat diuji tanpa jaringan.
+- Jangan memanggil `yt-dlp` langsung di test; gunakan `monkeypatch`.
+- Ikuti gaya Ruff dan mypy strict (`make check`).
+- Dokumentasi pengguna diperbarui di `README.md`; panduan agen di file ini dan
+  `SKILL.md`.

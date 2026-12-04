@@ -1,83 +1,154 @@
 # 🎙️ YouTube Deep Transcript & Layman Explainer
 
-Repositori (*repository*) ini adalah mesin otomatis untuk mengekstrak, membersihkan, dan menganalisis video YouTube (terutama podcast, wawancara mendalam, dan materi berbobot tinggi) menjadi dokumen transkrip terstruktur yang ramah orang awam.
+[![CI](https://github.com/alwaghani/youtube-deep-transcript/actions/workflows/ci.yml/badge.svg)](https://github.com/alwaghani/youtube-deep-transcript/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
 
----
+Mesin otomatis untuk mengekstrak, membersihkan, dan menganalisis video YouTube
+(podcast, wawancara, kuliah) menjadi dokumen transkrip Markdown yang ramah orang
+awam: dialog verbatim, ringkasan per babak waktu, dan kamus istilah dengan
+analogi sehari-hari.
 
-## 🌟 Keunggulan Utama
-1. **Ekstraksi Cepat & Ringan:** Mengambil takarir (*captions/subtitles*) dalam hitungan detik tanpa perlu mengunduh file video utuh.
-2. **Pembersih URL Cerdas & Dukungan Shorts:** Otomatis membuang parameter pelacak kotor (`?si=...`, `&t=...`) dan mendukung URL YouTube Shorts, mobile, embed, maupun tautan pendek `youtu.be`.
-3. **Pembersihan Teks Otomatis:** Membuang tag HTML dan menduplikasi teks berulang khas takarir bergulir (*rolling captions*) YouTube.
-4. **Cadangan Takarir Cerdas (*Smart Fallback*):** Otomatis beralih ke takarir asli audio (*-orig*) bila bahasa utama tidak tersedia guna mencegah blokir YouTube (*HTTP 429*).
-5. **Deteksi Bab Otomatis (*Chapters*):** Membaca bab resmi YouTube atau daftar penanda waktu di deskripsi untuk dijadikan daftar isi video.
-6. **Header Visual Kaya:** Menampilkan gambar sampul (*clickable thumbnail banner*), tanggal tayang, durasi, total penayangan, dan tautan kanal.
-7. **Pemisahan Pembicara (*Speaker Diarization*):** Mengelompokkan setiap kalimat ke nama narasumber aslinya secara utuh (*verbatim*).
-8. **Ringkasan Eksekutif (*Timeline Summary*):** Menyajikan peta pembahasan berbabak waktu sehingga alur percakapan 1–2 jam bisa dipahami dalam beberapa menit.
-9. **Kamus Istilah Awam (*Layman Glossary*):** Menerjemahkan istilah teknis, singkatan asing, dan teori rumit ke analogi sehari-hari yang mudah dicerna.
+## ✨ Fitur
 
----
+- **Ekstraksi cepat & ringan** — hanya mengunduh takarir via `yt-dlp`, bukan video.
+- **Pembersih URL** — mendukung `youtu.be`, Shorts, embed, mobile, dan ID video;
+  parameter pelacak seperti `?si=` dibuang.
+- **Pembersihan teks** — membuang tag HTML dan takarir bergulir yang berulang.
+- **Fallback takarir cerdas** — beralih ke takarir manual/`*-orig` bila bahasa
+  utama tidak tersedia, mengurangi risiko HTTP 429.
+- **Deteksi bab** — membaca chapter resmi YouTube atau timestamp di deskripsi.
+- **Diarisasi pembicara** — memisahkan penutur dengan label
+  `**[timestamp] Nama:**` tanpa mengubah kata asli.
+- **Ringkasan eksekutif** — peta pembahasan per babak waktu.
+- **Kamus istilah awam** — jargon dijelaskan dengan analogi sehari-hari.
 
 ## 📁 Struktur Repositori
 
 ```text
 transcript/
-├── engine/                      # Modul inti mesin pemroses
+├── src/yt_deep_transcript/          # Paket Python (src layout)
 │   ├── __init__.py
-│   ├── extractor.py             # Ekstraksi takarir via yt-dlp & pembersih VTT
-│   └── formatter.py             # Penyusun format dokumen Markdown
-├── outputs/                     # Arsip hasil transkrip (.md & .json)
-│   └── transkrip-timothy-ronald-inner-circle.md
-├── .claude/
-│   └── skills/
-│       └── youtube-deep-transcript/  # Skill Claude Code terintegrasi
-├── AGENTS.md                    # Panduan standar multi-agent (Cursor, Windsurf, Roo, dll.)
-├── run.py                       # CLI Runner utama
-├── requirements.txt             # Dependensi Python
-├── .gitignore                   # Aturan pengabaian file Git
-└── README.md                    # Dokumentasi repositori
+│   ├── __main__.py                  # python -m yt_deep_transcript
+│   ├── cli.py                       # CLI + sanitasi nama file
+│   ├── extractor.py                 # yt-dlp, parsing VTT, chunking
+│   ├── formatter.py                 # penyusun dokumen Markdown
+│   ├── exceptions.py                # ExtractionError, TranscriptError
+│   └── py.typed
+├── tests/                           # pytest: extractor, formatter, CLI
+├── samples/                         # contoh dokumen keluaran
+├── .claude/skills/                  # skill Claude Code
+├── .github/workflows/ci.yml         # GitHub Actions
+├── pyproject.toml                   # metadata, dependensi, konfigurasi tool
+├── Makefile                         # perintah pengembangan
+├── run.py                           # shim kompatibilitas `python3 run.py`
+├── AGENTS.md                        # panduan agen AI lintas platform
+├── CONTRIBUTING.md
+└── CHANGELOG.md
 ```
 
----
+Folder `outputs/` bersifat lokal dan **tidak dilacak Git**. Hasil generate
+disimpan di sana; contoh format ada di [`samples/`](samples/).
 
-## ⚙️ Persyaratan Sistem (*Prerequisites*)
+## ⚙️ Prasyarat
 
-- **Python**: 3.10+
-- **Node.js**: v22+ (untuk *JavaScript runtime* pemecah proteksi YouTube)
-- **yt-dlp**: Versi terbaru (`2026.10.26`+)
-- **ffmpeg**: Tersedia di sistem untuk manipulasi media
+- **Python** 3.10+
+- **Node.js** 20+ (untuk runtime JavaScript `yt-dlp`)
+- **yt-dlp** — terpasang otomatis sebagai dependensi Python
+- **ffmpeg** — opsional; tidak diperlukan untuk ekstraksi takarir
 
----
-
-## 🚀 Cara Penggunaan
-
-### 1. Menggunakan AI Agent (Rekomendasi)
-Repositori ini dirancang **Agent-Agnostic** (kompatibel dengan semua AI Agent seperti **Claude Code, Cursor, Windsurf, Roo Code, Codex, Aider**, dsb.).
-
-Cukup buka repositori ini di AI Assistant pilihanmu, lalu berikan perintah:
-```text
-Bro, tolong bedah dan transkrip video ini: https://youtu.be/LINK_VIDEO
-```
-
-AI Agent akan otomatis membaca panduan di `AGENTS.md` (atau `.claude/skills/` jika memakai Claude Code) untuk:
-1. ⚡ **Mengekstrak Takarir:** Menyedot takarir resmi atau otomatis tanpa perlu mengunduh file video.
-2. 👥 **Pemisahan Pembicara (*Speaker Diarization*):** Mengenali dan membedakan giliran bicara antar-tokoh secara utuh (*verbatim*).
-3. 🧭 **Ringkasan Eksekutif (*Timeline Breakdown*):** Memetakan topik obrolan per babak waktu agar alur video 1–2 jam bisa dipahami dalam hitungan menit.
-4. 📚 **Kamus Istilah Awam (*Layman Glossary*):** Menerjemahkan istilah teknis, singkatan asing, dan teori rumit ke analogi sehari-hari yang mudah dicerna.
-
-File hasil akhir akan otomatis tersimpan rapi di dalam folder `outputs/` dalam format Markdown.
-
----
-
-### 2. Menggunakan CLI Langsung (*Standalone CLI*)
-Kamu juga bisa mengekstrak takarir secara cepat tanpa AI melalui terminal:
+## 🚀 Instalasi
 
 ```bash
-# Ekstraksi takarir video langsung ke format Markdown:
-python3 run.py "https://youtu.be/LINK_VIDEO"
+git clone https://github.com/alwaghani/youtube-deep-transcript.git
+cd youtube-deep-transcript
 
-# Ekstraksi ke format mentah JSON (cocok diumpankan ke AI/skrip lain):
-python3 run.py "https://youtu.be/LINK_VIDEO" --json-only
+python3 -m venv .venv
+source .venv/bin/activate
 
-# Menentukan bahasa takarir (*subtitles*) pilihan:
-python3 run.py "https://youtu.be/LINK_VIDEO" --lang "id,en" --out "outputs/podcast-baru.md"
+pip install -e ".[dev]"      # instal paket + tooling pengembangan
+pre-commit install           # pasang git hook (opsional tapi disarankan)
 ```
+
+Untuk pemakaian biasa tanpa tooling pengembangan:
+
+```bash
+pip install .
+```
+
+## 🧑‍💻 Cara Penggunaan
+
+### 1. Lewat AI Agent (rekomendasi)
+
+Repositori ini **agent-agnostic**: kompatibel dengan Claude Code, Cursor,
+Windsurf, Codex, Roo Code, Aider, dan lainnya. Buka repo ini di AI assistant
+pilihanmu, lalu minta:
+
+```text
+Tolong bedah dan transkrip video ini: https://youtu.be/LINK_VIDEO
+```
+
+Agen akan membaca `AGENTS.md` (atau `.claude/skills/` untuk Claude Code) dan
+menghasilkan dokumen lengkap di `outputs/`.
+
+### 2. Lewat CLI
+
+```bash
+# Markdown lengkap (metadata + dialog mentah)
+yt-transcript "https://youtu.be/LINK_VIDEO"
+
+# JSON mentah untuk diproses agen/skrip lain
+yt-transcript "https://youtu.be/LINK_VIDEO" --json-only
+
+# Pilih bahasa takarir dan lokasi keluaran
+yt-transcript "https://youtu.be/LINK_VIDEO" --lang "id,en" --out outputs/custom.md
+
+# Alternatif tanpa entry point
+python3 -m yt_deep_transcript "https://youtu.be/LINK_VIDEO"
+python3 run.py "https://youtu.be/LINK_VIDEO"   # kompatibel dengan cara lama
+```
+
+Opsi CLI:
+
+| Opsi | Keterangan |
+| --- | --- |
+| `--lang` | Kode bahasa takarir, dipisah koma (default `id-orig,id,en`) |
+| `--out` | Path keluaran; default `outputs/<judul>.md` atau `.json` |
+| `--json-only` | Tulis JSON mentah, bukan Markdown |
+| `-v`, `--verbose` | Aktifkan log debug |
+| `--version` | Tampilkan versi |
+
+Exit code: `0` sukses, `1` gagal ekstraksi atau gagal menulis file.
+
+## 🛠️ Pengembangan
+
+```bash
+make install-dev   # venv + editable install + pre-commit
+make test          # pytest + coverage
+make lint          # ruff check + ruff format --check
+make format        # auto-fix + format
+make typecheck     # mypy (strict, src/)
+make check         # lint + typecheck + test
+make build         # sdist + wheel
+```
+
+Quality gate yang sama dijalankan di GitHub Actions untuk Python 3.10–3.14.
+
+Panduan kontribusi lengkap ada di [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+## 🧩 Cara Kerja Singkat
+
+1. `extractor.py` menjalankan `yt-dlp -j` untuk metadata, lalu mengunduh VTT
+   (`--skip-download`).
+2. `parse_vtt()` membersihkan tag dan membuang cue berulang.
+3. `build_chunks()` mengelompokkan dialog per 30–60 detik.
+4. `formatter.py` menyusun metadata, bab, ringkasan, glossary, dan dialog.
+5. Untuk analisis mendalam, skill/agen AI menambahkan diarisasi pembicara,
+   ringkasan per babak, dan glossary dengan analogi.
+
+## ⚖️ Lisensi
+
+Dirilis di bawah [MIT License](LICENSE).
+
+> Konten video tetap milik pemiliknya. Gunakan alat ini secara bertanggung jawab
+> dan patuhi ketentuan layanan YouTube serta hak cipta.
