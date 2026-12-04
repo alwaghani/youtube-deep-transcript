@@ -42,6 +42,9 @@ jobs:
       - name: Type check
         run: mypy
 
+      - name: Check portable skill engine sync
+        run: make check-skill-sync
+
       - name: Test
         run: pytest --cov --cov-report=term-missing
 

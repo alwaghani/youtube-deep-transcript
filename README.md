@@ -38,6 +38,8 @@ transcript/
 ├── tests/                           # pytest: extractor, formatter, CLI
 ├── samples/                         # contoh dokumen keluaran
 ├── .claude/skills/                  # skill Claude Code
+│   ├── youtube-deep-transcript/     # alur analisis mendalam
+│   └── youtube-transcript-engine/   # skill portabel + mesin tersemat
 ├── .github/workflows/ci.yml         # GitHub Actions
 ├── pyproject.toml                   # metadata, dependensi, konfigurasi tool
 ├── Makefile                         # perintah pengembangan
@@ -90,6 +92,22 @@ Tolong bedah dan transkrip video ini: https://youtu.be/LINK_VIDEO
 
 Agen akan membaca `AGENTS.md` (atau `.claude/skills/` untuk Claude Code) dan
 menghasilkan dokumen lengkap di `outputs/`.
+
+### 1b. Skill portabel untuk dibagikan
+
+Folder `.claude/skills/youtube-transcript-engine/` adalah skill **mandiri**:
+seluruh mesin Python tersemat di dalamnya (`scripts/yt_deep_transcript/`),
+sehingga bisa di-zip dan dibagikan tanpa menyertakan repo ini.
+
+```bash
+# Salin ke skill global atau skill proyek teman:
+cp -r .claude/skills/youtube-transcript-engine ~/.claude/skills/
+```
+
+Penerima cukup meminta agennya membaca `SKILL.md`; panduan instalasi
+(Python, Node.js, `yt-dlp`) ada di `references/setup.md`. Setelah mengubah kode
+engine, jalankan `make sync-skill` agar salinan tersemat ikut diperbarui —
+CI akan gagal bila keduanya berbeda.
 
 ### 2. Lewat CLI
 

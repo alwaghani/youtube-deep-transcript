@@ -44,6 +44,9 @@ sebagai dependensi Python).
   gunakan `monkeypatch`.
 - Pesan error untuk pengguna ditulis dalam bahasa Indonesia yang jelas, dan
   dilempar sebagai `ExtractionError` dari layer library.
+- Setelah mengubah `src/yt_deep_transcript/`, jalankan `make sync-skill` agar
+  salinan mesin di skill portabel ikut diperbarui. `make check` akan gagal bila
+  salinan tersebut tertinggal.
 
 ## 4. Test
 

@@ -7,6 +7,13 @@ proyek ini memakai [Semantic Versioning](https://semver.org/lang/id/).
 
 ## [Unreleased]
 
+### Added
+
+- Skill portabel `youtube-transcript-engine` yang membawa salinan mesin di
+  dalamnya, sehingga bisa dibagikan tanpa repo asal.
+- Target `make sync-skill` dan `make check-skill-sync` untuk menjaga salinan
+  mesin tetap sama dengan `src/`.
+
 ## [1.0.0] - 2026-12-04
 
 ### Added
